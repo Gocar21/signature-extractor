@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signature extractor</title>
+<meta name="description" content="Lift your signature from a photo, draw it or type it, then place it on any PDF or image and download the signed copy. Everything runs in your browser; nothing is uploaded.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e0e">
+<meta property="og:title" content="Signature extractor">
+<meta property="og:description" content="Extract a signature from a photo and sign PDFs or images, privately in your browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@700&family=Herr+Von+Muellerhoff&family=Homemade+Apple&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#doc">Skip to document</a>
+
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#b8f5d0"/><path d="M6.5 20.5c3-1 4.2-9 6.2-9s-.2 9 1.8 9 3-6 5-6 1 4 3 4 2.2-2 3.5-3" fill="none" stroke="#0b0b0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 24.5h18" stroke="#0b0b0b" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
+    <h1>Signature extractor</h1>
+  </div>
+  <p class="priv"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Your files never leave this browser</p>
+  <div class="acts">
+    <button class="btn sec" id="openDoc" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>Open document</button>
+    <input id="docFile" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple hidden>
+    <button class="btn sec" id="png" type="button" aria-label="Download the page in view as PNG">PNG</button>
+    <button class="btn pri" id="dl" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download signed PDF</button>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="side" aria-labelledby="sigH">
+    <h2 id="sigH">Your signature</h2>
+
+    <div class="tabs" role="tablist" aria-label="How to make your signature">
+      <button role="tab" type="button" id="tab-photo" data-m="photo" aria-selected="true" aria-controls="p-photo">Photo</button>
+      <button role="tab" type="button" id="tab-draw" data-m="draw" aria-selected="false" aria-controls="p-draw" tabindex="-1">Draw</button>
+      <button role="tab" type="button" id="tab-type" data-m="type" aria-selected="false" aria-controls="p-type" tabindex="-1">Type</button>
+    </div>
+
+    <section class="panel" id="p-photo" role="tabpanel" aria-labelledby="tab-photo">
+      <div class="stage" id="stage">
+        <canvas id="src" width="0" height="0" aria-label="Photo of your signature. Drag across it to crop."></canvas>
+        <div class="crop" id="crop" hidden></div>
+      </div>
+      <p class="hint" id="photoHint">Sample photo, cropped to the ink. For yours, sign on plain white paper and shoot in even light.</p>
+      <div class="row">
+        <button class="btn pri" id="pickPhoto" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Choose photo</button>
+        <button class="btn ghost" id="resetCrop" type="button">Reset crop</button>
+        <input id="photoFile" type="file" accept="image/*" hidden>
+      </div>
+      <div class="pair">
+        <label class="fld" for="thr"><span>Sensitivity <output id="thrV" for="thr">55%</output></span><input id="thr" type="range" min="0" max="100" value="55"></label>
+        <label class="fld" for="clean"><span>Remove specks <output id="cleanV" for="clean">25%</output></span><input id="clean" type="range" min="0" max="100" value="25"></label>
+      </div>
+    </section>
+
+    <section class="panel" id="p-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
+      <div class="pad"><canvas id="pad" width="1000" height="400" aria-label="Signing area: sign with your mouse, finger or pen"></canvas><span class="base" aria-hidden="true">Sign above the line</span></div>
+      <div class="row">
+        <label class="fld grow" for="pen"><span>Pen width</span><input id="pen" type="range" min="2" max="18" value="7"></label>
+        <button class="btn ghost" id="clearPad" type="button">Clear</button>
+      </div>
+    </section>
+
+    <section class="panel" id="p-type" role="tabpanel" aria-labelledby="tab-type" hidden>
+      <label class="fld" for="name"><span>Your name</span><input id="name" type="text" autocomplete="name" spellcheck="false" value="Alex Rivera"></label>
+      <div class="fonts" id="fonts" role="radiogroup" aria-label="Handwriting style"></div>
+    </section>
+
+    <fieldset class="inks">
+      <legend>Ink colour</legend>
+      <label class="sw" id="origSw"><input type="radio" name="ink" value="orig"><span class="dot" style="--c:linear-gradient(135deg,#232842,#77798a)"></span>Original</label>
+      <label class="sw"><input type="radio" name="ink" value="#111111" checked><span class="dot" style="--c:#111111"></span>Black</label>
+      <label class="sw"><input type="radio" name="ink" value="#1c3fa8"><span class="dot" style="--c:#1c3fa8"></span>Blue</label>
+      <label class="sw"><input type="radio" name="ink" value="custom"><input type="color" id="customInk" class="pick" value="#7a1f2b" aria-label="Choose a custom ink colour">Custom</label>
+    </fieldset>
+
+    <figure class="result">
+      <div class="checker"><img id="res" alt="Your signature on a transparent background" draggable="true" hidden></div>
+      <figcaption id="resMsg">Working…</figcaption>
+    </figure>
+    <div class="row">
+      <button class="btn pri grow" id="place" type="button">Place on document</button>
+      <button class="btn sec" id="savePng" type="button">Download PNG</button>
+    </div>
+
+    <h2 id="savedH" class="sub">Saved</h2>
+    <p class="hint">Click one to place it on the page in view, or drag it onto any page.</p>
+    <ul class="tray" id="tray" aria-labelledby="savedH"></ul>
+    <label class="check"><input type="checkbox" id="keep">Keep saved signatures in this browser</label>
+  </aside>
+
+  <section class="doc" id="doc" aria-label="Document" tabindex="-1">
+    <div class="bar">
+      <div class="meta"><strong id="docName">Sample agreement</strong><span id="docSub">Sample document. Open your own PDF or photo to sign it.</span></div>
+      <div class="tools">
+        <button class="btn ghost" id="addDate" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg>Add date</button>
+        <form class="tf" id="textForm">
+          <label class="sr" for="txt">Text to add</label>
+          <input id="txt" type="text" placeholder="Name, initials, title…" autocomplete="off">
+          <button class="btn ghost" type="submit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg>Add text</button>
+        </form>
+        <button class="btn ghost icon" id="undo" type="button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="btn ghost icon" id="redo" type="button" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      </div>
+    </div>
+    <div class="pages" id="pages"></div>
+  </section>
+</main>
+
+<p class="cue" aria-hidden="true">Drop on the document to open it, or on the photo to extract a signature</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
