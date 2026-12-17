@@ -1,5 +1,7 @@
 # Signature extractor
 
+**Live site: [signature-extractor.vercel.app](https://signature-extractor.vercel.app)**
+
 Lift a signature from a photo, then place it on any PDF or image and download the signed copy. Everything runs in the browser: no file is ever uploaded.
 
 ## Features
