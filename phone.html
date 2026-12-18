@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign on your phone · Signature extractor</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#b8f5d0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<header>
+  <h1>Sign here</h1>
+  <p id="stat" role="status">Connecting to your computer…</p>
+</header>
+<main>
+  <div class="pad" id="box">
+    <canvas id="pad" aria-label="Signing area: sign with your finger or pen"></canvas>
+    <span class="base" aria-hidden="true">Sign above the line. Turn your phone sideways for more room.</span>
+  </div>
+  <div class="acts">
+    <button type="button" id="clear">Clear</button>
+    <button type="button" id="photo">Send a photo instead</button>
+    <button type="button" id="send" class="pri" disabled>Send to computer</button>
+  </div>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<noscript>This page needs JavaScript.</noscript>
+<script src="ink.js"></script>
+<script src="vendor/peerjs-1.5.5.min.js"></script>
+<script src="phone.js"></script>
+</body>
+</html>
