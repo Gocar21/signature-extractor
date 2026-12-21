@@ -111,6 +111,31 @@
   const setTilt = v => { tilt.value = v; $('#tiltV').textContent = (+tilt.value > 0 ? '+' : '') + tilt.value + '°'; };
   let crop = null;
 
+  // True for light writing on a dark background: nearly everything is dark, and the few outliers are much brighter.
+  function lightOnDark(L) {
+    const H = new Uint32Array(256);
+    for (const v of L) H[Math.min(255, Math.round(v))]++;
+    const at = q => { let s = 0, i = 0; while (i < 255 && (s += H[i]) < q * L.length) i++; return i; };
+    const lo = at(0.005), mid = at(0.5), most = at(0.8), hi = at(0.995);
+    return mid < 110 && hi - mid > 60 && hi - mid > 2 * (mid - lo) && most - mid < 0.4 * (hi - mid);
+  }
+  // Put paper behind see-through images, which would otherwise read as solid black. White, unless the ink itself is light.
+  function addPaper() {
+    const { width: w, height: h } = src, d = sctx.getImageData(0, 0, w, h).data;
+    let clear = 0, seen = 0, dark = 0;
+    for (let j = 0; j < d.length; j += 4) {
+      if (d[j + 3] < 250) clear++;
+      if (d[j + 3] < 128) continue;
+      seen++;
+      if (0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2] < 160) dark++;
+    }
+    if (!clear) return;
+    sctx.globalCompositeOperation = 'destination-over';
+    sctx.fillStyle = seen && seen < w * h / 2 && dark < seen * 0.01 ? '#000' : '#fff';
+    sctx.fillRect(0, 0, w, h);
+    sctx.globalCompositeOperation = 'source-over';
+  }
+
   function extract() {
     const c = crop || { x: 0, y: 0, w: src.width, h: src.height };
     const w = Math.round(c.w), h = Math.round(c.h);
@@ -121,6 +146,7 @@
     // Luminance
     const L = new Float32Array(n);
     for (let i = 0, j = 0; i < n; i++, j += 4) L[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+    if (lightOnDark(L)) for (let i = 0; i < n; i++) L[i] = 255 - L[i];
 
     // Paper brightness, estimated per block (max ignores ink), widened and smoothed.
     const B = Math.max(8, Math.round(Math.max(w, h) / 48));
@@ -319,6 +345,7 @@
       src.width = Math.round(im.naturalWidth * s);
       src.height = Math.round(im.naturalHeight * s);
       sctx.drawImage(im, 0, 0, src.width, src.height);
+      addPaper();
       crop = null;
       showCrop();
       setTilt(0);

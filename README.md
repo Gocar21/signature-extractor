@@ -8,7 +8,7 @@ Lift a signature from a photo, then sign PDFs and images with it. Documents are 
 
 **Make a signature**
 
-- **From a photo.** Estimates the paper's brightness across the image (so shadows and uneven light don't matter), keeps only the ink, removes specks and trims to a transparent PNG. Crop by dragging, turn sideways photos, and level a sloping signature with Straighten or the Tilt slider.
+- **From a photo.** Estimates the paper's brightness across the image (so shadows and uneven light don't matter), keeps only the ink, removes specks and trims to a transparent PNG. See-through images and light ink on a dark background work too. Crop by dragging, turn sideways photos, and level a sloping signature with Straighten or the Tilt slider.
 - **Draw or type** it, with speed-sensitive pen strokes or three handwriting styles, in any ink colour.
 - **With your phone.** Scan a QR code, sign with a finger (or photograph a signature), and it appears on the computer.
 
