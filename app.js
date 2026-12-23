@@ -1812,7 +1812,7 @@
     bList.hidden = !batch.length;
     $('#bEmpty').hidden = !!batch.length;
     $('#bGo').disabled = working || !n || !batch.length;
-    $('#bGo span').textContent = batch.length > 1 ? `Sign ${batch.length} files` : 'Sign 1 file';
+    $('#bGo span').textContent = batch.length > 1 ? `Sign ${batch.length} files` : batch.length ? 'Sign 1 file' : 'Sign files';
     $('#bAdd').disabled = $('#bClose').disabled = working;
   }
   $('#several').onclick = () => {

@@ -52,10 +52,11 @@ img { max-width: 100%; }
   position: relative; z-index: 10;
 }
 .brand { display: flex; align-items: center; gap: 10px; }
+.titles { display: grid; gap: 2px; }
 .mark { width: 32px; height: 32px; flex: none; }
 h1 { font-size: 22px; white-space: nowrap; }
-.priv { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--mut); }
-.priv .ic { width: 16px; height: 16px; }
+.priv { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.3; color: var(--mut); }
+.priv .ic { width: 14px; height: 14px; }
 .acts { margin-left: auto; display: flex; gap: 8px; }
 
 /* Buttons */
@@ -96,7 +97,15 @@ h1 { font-size: 22px; white-space: nowrap; }
   border-right: 1px solid var(--line);
   padding: 24px clamp(16px, 2vw, 28px) 48px;
   display: flex; flex-direction: column; gap: 16px;
+  container-type: inline-size;
 }
+/* Secondary buttons in the panel get a soft fill, so they read as buttons and not as labels. */
+.side .ghost { background: var(--chip); }
+@container (max-width: 380px) {
+  .photorow #pickPhoto { flex-basis: 100%; }
+  .photorow .ghost { flex: 1; }
+}
+.tiltrow .btn { margin-bottom: -6px; }
 .side h2 { font-size: 22px; color: light-dark(#0b0b0b, #b8f5d0); }
 .side h2.sub { margin-top: 16px; font-size: 18px; }
 .panel { display: flex; flex-direction: column; gap: 14px; }
@@ -189,7 +198,7 @@ input[type="range"] { width: 100%; height: 32px; margin: 0; accent-color: var(--
 .x::before { content: ""; position: absolute; inset: -9px; }
 .x .ic { width: 14px; height: 14px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; cursor: pointer; }
-.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--pri); }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--pri); }
 
 /* Document */
 .doc {
@@ -402,21 +411,26 @@ body.dragging .stage { outline: 3px dashed #b8f5d0; outline-offset: -6px; }
   .th { width: 72px; }
   .pg { scroll-margin-top: calc(var(--barh, 120px) + 12px); }
   .selbar { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); }
-  .side { border-right: 0; border-bottom: 1px solid var(--line); }
+  .side { border-right: 0; border-bottom: 1px solid var(--line); padding-inline: max(16px, calc((100% - 600px) / 2)); }
   .doc { min-height: 70vh; }
   body.dragging .doc { outline-offset: -6px; }
 }
 @media (max-width: 700px) {
   .acts { order: 3; flex-basis: 100%; flex-wrap: wrap; margin: 0; }
   .acts .btn { flex: 1 1 auto; min-width: fit-content; padding: 0 12px; }
-  .acts .pri { flex-basis: 100%; }
-  .priv { order: 2; flex-basis: 100%; }
-  .tools, .tf { width: 100%; }
-  .tf input { width: auto; flex: 1; }
-  .tools { position: relative; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+  .acts .pri { order: 2; flex: 1 1 auto; }
+  .acts #png { order: 3; flex: none; }
+  /* Tools wrap instead of scrolling sideways, so nothing hides off the edge; the bar then scrolls with the page. */
+  .bar { position: relative; }
+  .pg { scroll-margin-top: 12px; }
+  .tools { width: 100%; gap: 4px; }
   .tools .btn, .tools .check { flex: none; }
-  .tools .tf { width: auto; flex: none; }
-  .tools .tf input { width: 150px; }
+  .tools .tf { order: 9; flex: 1 1 100%; }
+  .tf input { width: auto; flex: 1; }
+  .selbar { flex-wrap: wrap; justify-content: center; row-gap: 4px; overflow: visible; }
+  .selbar i:nth-of-type(2) { flex-basis: 100%; height: 0; margin: 0; }
+  .has-sel .toast { bottom: 140px; }
+  .has-sel .pages { padding-bottom: 150px; }
   .dlg { padding: 20px 16px; }
   .blist li { grid-template-columns: minmax(0, 1fr) 44px; padding: 6px 0; }
   .bm { grid-row: 2; text-align: left; max-width: none; }
